@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QuizRoom MVP</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header class="header">
+      <div>
+        <h1>QuizRoom</h1>
+      </div>
+      <div class="user-panel">
+        <span id="currentUser">Гость</span>
+        <button id="logoutBtn" class="ghost hidden">Выйти</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section id="authView" class="card">
+        <h2>Вход или регистрация</h2>
+        <p class="muted">Организатор создаёт и запускает квиз, участник подключается по коду комнаты.</p>
+        <div class="tabs">
+          <button class="tab active" data-auth-tab="login">Вход</button>
+          <button class="tab" data-auth-tab="register">Регистрация</button>
+        </div>
+
+        <form id="loginForm" class="form">
+          <label>Почта <input name="email" type="email" required placeholder="user@mail.ru" /></label>
+          <label>Пароль <input name="password" type="password" required placeholder="••••••" /></label>
+          <button type="submit">Войти</button>
+        </form>
+
+        <form id="registerForm" class="form hidden">
+          <label>Имя <input name="name" required placeholder="Мария" /></label>
+          <label>Почта <input name="email" type="email" required placeholder="user@mail.ru" /></label>
+          <label>Пароль <input name="password" type="password" required placeholder="минимум 4 символа" /></label>
+          <label>Роль
+            <select name="role">
+              <option value="participant">Участник</option>
+              <option value="organizer">Организатор</option>
+            </select>
+          </label>
+          <button type="submit">Зарегистрироваться</button>
+        </form>
+      </section>
+
+      <section id="dashboardView" class="hidden">
+        <div class="grid two">
+          <article class="card">
+            <h2>Личный кабинет</h2>
+            <p id="profileInfo" class="muted"></p>
+            <div id="organizerActions" class="hidden">
+              <button id="showCreateQuizBtn">Создать квиз</button>
+            </div>
+          </article>
+
+          <article class="card">
+            <h2>Подключиться к квизу</h2>
+            <form id="joinRoomForm" class="inline-form">
+              <input name="code" inputmode="numeric" maxlength="6" placeholder="Код комнаты" required />
+              <button type="submit">Войти</button>
+            </form>
+          </article>
+        </div>
+
+        <section id="createQuizView" class="card hidden">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Организатор</p>
+              <h2>Создание и настройка квиза</h2>
+            </div>
+            <button id="addQuestionBtn" class="ghost" type="button">+ Вопрос</button>
+          </div>
+
+          <form id="quizForm" class="form">
+            <div class="grid two">
+              <label>Название <input name="title" required placeholder="История технологий" /></label>
+              <label>Категория <input name="category" required placeholder="IT, кино, спорт..." /></label>
+              <label>Время на вопрос, сек <input name="timeLimit" type="number" min="5" value="30" /></label>
+              <label>Правила <input name="rules" placeholder="За правильный ответ — 1 балл" /></label>
+            </div>
+            <div id="questionsContainer"></div>
+            <button type="submit">Сохранить квиз</button>
+          </form>
+        </section>
+
+        <section class="grid two">
+          <article class="card">
+            <h2>Мои квизы</h2>
+            <div id="quizList" class="list"></div>
+          </article>
+
+          <article class="card">
+            <h2>История</h2>
+            <div id="historyList" class="list"></div>
+          </article>
+        </section>
+      </section>
+
+      <section id="roomView" class="card hidden">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Комната <span id="roomCode"></span></p>
+            <h2 id="roomTitle">Квиз</h2>
+            <p id="roomMeta" class="muted"></p>
+          </div>
+          <button id="backBtn" class="ghost">Назад в кабинет</button>
+        </div>
+
+        <div class="grid two">
+          <article class="panel">
+            <h3>Текущее задание</h3>
+            <div id="questionBox" class="question-box muted">Ожидание запуска квиза...</div>
+            <form id="answerForm" class="form hidden">
+              <div id="answerOptions"></div>
+              <button type="submit">Отправить ответ</button>
+            </form>
+            <div id="organizerRoomControls" class="room-controls hidden">
+              <button id="startQuizBtn">Запустить квиз</button>
+              <button id="nextQuestionBtn" class="ghost hidden">Следующий вопрос / завершить</button>
+            </div>
+          </article>
+
+          <article class="panel">
+            <h3>Участники и лидерборд</h3>
+            <div id="participantsList" class="chips"></div>
+            <ol id="leaderboard"></ol>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast hidden"></div>
+    <script src="/app.js"></script>
+  </body>
+</html>

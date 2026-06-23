@@ -1,0 +1,69 @@
+{
+  "users": [
+    {
+      "id": "user_54440bac53404cb9",
+      "name": "Мария",
+      "email": "spamasha@mail.ru",
+      "role": "organizer",
+      "passwordHash": "5dbb8cbfc17b02f4d2d2589a851c645820d0a767d43922c481bcc0a92374a15b",
+      "token": "token_4487922419e0e0a1",
+      "createdAt": "2026-06-08T08:03:39.327Z"
+    },
+    {
+      "id": "user_cfaa61abaad5c715",
+      "name": "Алекс",
+      "email": "mmm@mail.ru",
+      "role": "participant",
+      "passwordHash": "5dbb8cbfc17b02f4d2d2589a851c645820d0a767d43922c481bcc0a92374a15b",
+      "token": "token_16dd95150ba5aa41",
+      "createdAt": "2026-06-08T08:05:14.801Z"
+    }
+  ],
+  "quizzes": [
+    {
+      "id": "quiz_73fc3623fcb8818a",
+      "organizerId": "user_54440bac53404cb9",
+      "title": "try",
+      "category": "it",
+      "timeLimit": 30,
+      "rules": "за правильный ответ - 1 балл",
+      "questions": [
+        {
+          "id": "question_63a63d07a3cc3c55",
+          "text": "как дела?",
+          "imageUrl": "https://share.google/iXT9IA3EP52MEeIa6",
+          "type": "single",
+          "options": [
+            "хорошо",
+            "отлично",
+            "нормально",
+            "супер"
+          ],
+          "correctAnswers": [
+            3
+          ],
+          "points": 1
+        },
+        {
+          "id": "question_d3417b0b7ff42313",
+          "text": "что делаешь?",
+          "imageUrl": "https://share.google/qbea9geLM5PKAX0LU",
+          "type": "single",
+          "options": [
+            "ничего",
+            "пишу сайт",
+            "я не знаю",
+            "лежу"
+          ],
+          "correctAnswers": [
+            1
+          ],
+          "points": 1
+        }
+      ],
+      "createdAt": "2026-06-08T08:08:33.926Z",
+      "lastRunAt": null
+    }
+  ],
+  "history": []
+}
