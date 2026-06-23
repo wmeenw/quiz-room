@@ -1,0 +1,4 @@
+node_modules/
+.DS_Store
+# users, password hashes and tokens
+**/data/db.json

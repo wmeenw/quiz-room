@@ -1,0 +1,11 @@
+{
+  "name": "quiz-mvp",
+  "version": "1.0.0",
+  "description": "MVP веб-приложения для проведения квизов в реальном времени",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "author": "",
+  "license": "MIT"
+}
