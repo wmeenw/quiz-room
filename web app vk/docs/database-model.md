@@ -12,8 +12,8 @@
 | `name` | string | Имя пользователя |
 | `email` | string | Почта для входа |
 | `role` | string | Роль: `participant` или `organizer` |
-| `passwordHash` | string | Хэш пароля |
-| `token` | string | Токен авторизации |
+| `passwordHash` | string | Соль и хеш пароля (scrypt) |
+| `tokenHash` | string | Хеш токена входа (SHA-256) |
 | `createdAt` | string | Дата регистрации |
 
 ## Quiz

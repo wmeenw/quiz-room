@@ -4,7 +4,8 @@
   "description": "MVP веб-приложения для проведения квизов в реальном времени",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --test"
   },
   "author": "",
   "license": "MIT"

@@ -39,6 +39,12 @@ const elements = {
   toast: document.querySelector('#toast')
 };
 
+// Имена, вопросы и названия пишут пользователи, поэтому в innerHTML они идут только через esc.
+function esc(value) {
+  const codes = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  return String(value).replace(/[&<>"']/g, char => codes[char]);
+}
+
 function showToast(message) {
   elements.toast.textContent = message;
   elements.toast.classList.remove('hidden');
@@ -99,8 +105,8 @@ function renderDashboard(data) {
   elements.quizList.innerHTML = data.createdQuizzes.length
     ? data.createdQuizzes.map(quiz => `
       <div class="list-item">
-        <strong>${quiz.title}</strong>
-        <p class="muted">${quiz.category} · вопросов: ${quiz.questions.length} · ${quiz.timeLimit} сек.</p>
+        <strong>${esc(quiz.title)}</strong>
+        <p class="muted">${esc(quiz.category)} · вопросов: ${quiz.questions.length} · ${quiz.timeLimit} сек.</p>
         <button data-create-room="${quiz.id}">Создать комнату</button>
         <button class="ghost" data-delete-quiz="${quiz.id}">Удалить</button>
       </div>
@@ -110,9 +116,9 @@ function renderDashboard(data) {
   elements.historyList.innerHTML = data.history.length
     ? data.history.map(item => `
       <div class="list-item">
-        <strong>${item.quizTitle}</strong>
+        <strong>${esc(item.quizTitle)}</strong>
         <p class="muted">Комната ${item.roomCode} · ${new Date(item.endedAt).toLocaleString('ru-RU')}</p>
-        <p>${item.leaderboard.map(row => `${row.name}: ${row.score}`).join(', ')}</p>
+        <p>${item.leaderboard.map(row => `${esc(row.name)}: ${row.score}`).join(', ')}</p>
       </div>
     `).join('')
     : '<p class="muted">История появится после завершения квиза.</p>';
@@ -243,11 +249,11 @@ function renderRoom() {
   elements.roomMeta.textContent = `Организатор: ${room.organizerName}. Статус: ${room.status}.`;
 
   elements.participantsList.innerHTML = room.participants
-    .map(user => `<span class="chip">${user.name}</span>`)
+    .map(user => `<span class="chip">${esc(user.name)}</span>`)
     .join('');
 
   elements.leaderboard.innerHTML = room.leaderboard.length
-    ? room.leaderboard.map(row => `<li><strong>${row.name}</strong> — ${row.score} балл.</li>`).join('')
+    ? room.leaderboard.map(row => `<li><strong>${esc(row.name)}</strong> — ${row.score} балл.</li>`).join('')
     : '<li class="muted">Баллы появятся после ответов.</li>';
 
   elements.organizerRoomControls.classList.toggle('hidden', !isOrganizer);
@@ -269,14 +275,14 @@ function renderRoom() {
   const question = state.question;
   elements.questionBox.innerHTML = `
     <p class="eyebrow">Вопрос ${question.index + 1} из ${question.total} · ${question.timeLimit} сек. · ответ до ${new Date(question.endsAt).toLocaleTimeString('ru-RU')}</p>
-    <h3>${question.text}</h3>
-    ${question.imageUrl ? `<img class="question-image" src="${question.imageUrl}" alt="Изображение к вопросу" />` : ''}
+    <h3>${esc(question.text)}</h3>
+    ${question.imageUrl ? `<img class="question-image" src="${esc(question.imageUrl)}" alt="Изображение к вопросу" />` : ''}
   `;
 
   elements.answerOptions.innerHTML = question.options.map((option, index) => `
     <label class="answer-option">
       <input type="${question.type === 'multiple' ? 'checkbox' : 'radio'}" name="answer" value="${index}" />
-      <span>${option}</span>
+      <span>${esc(option)}</span>
     </label>
   `).join('');
   elements.answerForm.classList.toggle('hidden', isOrganizer);

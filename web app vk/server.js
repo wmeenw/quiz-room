@@ -28,7 +28,8 @@ function readDb() {
 
 function writeDb(db) {
   fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
-  fs.writeFileSync(DB_PATH, JSON.stringify(db, null, 2));
+  // В файле почты и хеши, поэтому читать его может только владелец.
+  fs.writeFileSync(DB_PATH, JSON.stringify(db, null, 2), { mode: 0o600 });
 }
 
 function sendJson(response, statusCode, data) {
@@ -63,8 +64,30 @@ function id(prefix) {
   return `${prefix}_${crypto.randomBytes(8).toString('hex')}`;
 }
 
-function hashPassword(password) {
-  return crypto.createHash('sha256').update(password).digest('hex');
+// scrypt медленный, а соль у каждого своя: украденные хеши трудно подобрать.
+function hashPassword(password, salt = crypto.randomBytes(16).toString('hex')) {
+  return `${salt}:${crypto.scryptSync(password, salt, 64).toString('hex')}`;
+}
+
+function checkPassword(password, stored) {
+  const actual = Buffer.from(hashPassword(password, stored.split(':')[0]));
+  const expected = Buffer.from(stored);
+  return actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
+}
+
+// Токен случайный и длинный, поэтому для него хватает быстрого хеша.
+function hashToken(token) {
+  return crypto.createHash('sha256').update(String(token)).digest('hex');
+}
+
+function findByToken(db, token) {
+  const tokenHash = hashToken(token);
+  return db.users.find(user => user.tokenHash === tokenHash);
+}
+
+function imageUrl(value) {
+  const url = String(value || '').trim();
+  return /^https?:\/\//i.test(url) ? url : '';
 }
 
 function publicUser(user) {
@@ -77,8 +100,7 @@ function getToken(request) {
 }
 
 function getUserByToken(db, request) {
-  const token = getToken(request);
-  return db.users.find(user => user.token === token);
+  return findByToken(db, getToken(request));
 }
 
 function requireUser(db, request, response) {
@@ -112,7 +134,7 @@ function createRoomState(quiz, organizer) {
 }
 
 function roomSnapshot(room) {
-  const participants = [...room.participants.values()].map(publicUser);
+  const participants = [...room.participants.values()].map(({ id, name }) => ({ id, name }));
   const leaderboard = [...room.scores.entries()]
     .map(([userId, score]) => {
       const user = room.participants.get(userId);
@@ -283,7 +305,7 @@ function closeCurrentQuestion(room) {
 
 function handleWsMessage(socket, message) {
   const db = readDb();
-  const user = db.users.find(item => item.token === message.token);
+  const user = findByToken(db, message.token);
 
   if (!user) {
     send(socket, { type: 'error', message: 'Нужно войти в аккаунт' });
@@ -382,13 +404,14 @@ async function handleApi(request, response) {
         return;
       }
 
+      const token = id('token');
       const user = {
         id: id('user'),
         name: String(body.name || '').trim(),
         email: String(body.email || '').trim().toLowerCase(),
         role: body.role === 'organizer' ? 'organizer' : 'participant',
         passwordHash: hashPassword(String(body.password || '')),
-        token: id('token'),
+        tokenHash: hashToken(token),
         createdAt: new Date().toISOString()
       };
 
@@ -399,19 +422,23 @@ async function handleApi(request, response) {
 
       db.users.push(user);
       writeDb(db);
-      sendJson(response, 201, { token: user.token, user: publicUser(user) });
+      sendJson(response, 201, { token, user: publicUser(user) });
       return;
     }
 
     if (request.method === 'POST' && url.pathname === '/api/login') {
       const body = await parseBody(request);
       const user = db.users.find(item => item.email === String(body.email || '').trim().toLowerCase());
-      if (!user || user.passwordHash !== hashPassword(String(body.password || ''))) {
+      if (!user || !checkPassword(String(body.password || ''), user.passwordHash)) {
         sendJson(response, 401, { error: 'Неверная почта или пароль' });
         return;
       }
 
-      sendJson(response, 200, { token: user.token, user: publicUser(user) });
+      // Новый вход выдаёт новый токен, старый перестаёт работать.
+      const token = id('token');
+      user.tokenHash = hashToken(token);
+      writeDb(db);
+      sendJson(response, 200, { token, user: publicUser(user) });
       return;
     }
 
@@ -481,7 +508,7 @@ async function handleApi(request, response) {
         questions: (body.questions || []).map(question => ({
           id: id('question'),
           text: String(question.text || '').trim(),
-          imageUrl: String(question.imageUrl || '').trim(),
+          imageUrl: imageUrl(question.imageUrl),
           type: question.type === 'multiple' ? 'multiple' : 'single',
           options: (question.options || []).map(option => String(option).trim()).filter(Boolean),
           correctAnswers: (question.correctAnswers || []).map(Number),
